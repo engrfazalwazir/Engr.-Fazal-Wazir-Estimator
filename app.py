@@ -179,6 +179,18 @@ if res["rows"]:
 else:
     st.info("Add footings, columns, beams, slabs or walls above.")
 
+st.markdown("**Bricks (number of bricks)**")
+if res["walls"]:
+    bw = pd.DataFrame(res["walls"]).round(1)
+    tb = res["tot"]["b"]
+    st.dataframe(bw, width="stretch", hide_index=True)
+    b1, b2, b3 = st.columns(3)
+    b1.metric("Bricks net", f"{tb:,.0f} nos")
+    b2.metric("Bricks to order (with wastage)", f"{o['b']:,} nos")
+    b3.metric("In thousands (x1000)", f"{o['b'] / 1000:,.2f}")
+else:
+    st.info("Add brick walls above to see the number of bricks.")
+
 st.markdown("**Cost sheet**")
 cs = pd.DataFrame([c for c in res["costs"] if c["Qty"] or c["Amount"]])
 if not cs.empty:

@@ -124,12 +124,17 @@ def compute(tables, S, R):
     brick_cft = (S["bl"] + S["jt"]) * (S["bw"] + S["jt"]) * (S["bh"] + S["jt"]) / 1728
     brick_dry = S["bl"] * S["bw"] * S["bh"] / 1728
     w_v = w_b = 0.0; wm = (0, 0, 0); p_m = (0, 0, 0)
+    wall_rows = []
     for r in tables["walls"]:
         net = max(0.0, num(r.get("len")) * num(r.get("ht")) - expr(r.get("open")))
         v = net * num(r.get("thk")) / 12
         nb = v / brick_cft if brick_cft > 0 else 0
         wet = max(0.0, v - nb * brick_dry)
         w_v += v; w_b += nb; wm = add(wm, mort(wet, S["mortar"], S))
+        wall_rows.append({"Wall": r.get("name") or "Wall", "Thickness (in)": num(r.get("thk")),
+                          "Net area (sq ft)": net, "Volume (cft)": v, "Bricks (net)": nb,
+                          "Bricks (+wastage)": nb * (1 + S["wb"] / 100),
+                          "Bricks per sq ft": nb / net if net else 0.0})
         pa = net * num(r.get("sides"))
         pl_area += pa; p_m = add(p_m, mort(pa * S["plt"] / 12, S["plmix"], S))
     if w_v > 0: push("Brickwork", "cft", w_v, wm, w_b); mas_vol += w_v
@@ -160,7 +165,7 @@ def compute(tables, S, R):
             costs.append(dict(Item=r.get("name") or "Item", Qty=q, Unit=r.get("unit") or "", Rate=rate, Amount=q * rate))
     total = sum(c["Amount"] for c in costs)
     return dict(rows=rows, tot=tot, order=order, costs=costs, material=material, total=total,
-                slab_area=slab_area, col_main=col_main, col_tie=col_tie)
+                slab_area=slab_area, walls=wall_rows, col_main=col_main, col_tie=col_tie)
 
 
 def report_text(res):
@@ -174,5 +179,10 @@ def report_text(res):
         if r["Bricks"]: line += f" | bricks {r['Bricks']:,.0f}"
         if r["Steel_kg"]: line += f" | steel {r['Steel_kg']:,.0f} kg"
         L.append(line)
+    if res["walls"]:
+        L += ["", "Bricks by wall:"]
+        for w in res["walls"]:
+            L.append(f"- {w['Wall']}: {w['Bricks (net)']:,.0f} nos net, {w['Bricks (+wastage)']:,.0f} with wastage")
+        L.append(f"Total bricks: {o['b']:,} nos ({o['b']/1000:.2f} x 1000)")
     L += ["", f"Materials: Rs {res['material']:,.0f}", f"*Total cost: Rs {res['total']:,.0f}*"]
     return "\n".join(L)
