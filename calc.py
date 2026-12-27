@@ -134,7 +134,8 @@ def compute(tables, S, R):
         wall_rows.append({"Wall": r.get("name") or "Wall", "Thickness (in)": num(r.get("thk")),
                           "Net area (sq ft)": net, "Volume (cft)": v, "Bricks (net)": nb,
                           "Bricks (+wastage)": nb * (1 + S["wb"] / 100),
-                          "Bricks per sq ft": nb / net if net else 0.0})
+                          "Bricks per sq ft": nb / net if net else 0.0,
+                          "Bricks cost (Rs)": nb * (1 + S["wb"] / 100) / 1000 * R["brick"]})
         pa = net * num(r.get("sides"))
         pl_area += pa; p_m = add(p_m, mort(pa * S["plt"] / 12, S["plmix"], S))
     if w_v > 0: push("Brickwork", "cft", w_v, wm, w_b); mas_vol += w_v

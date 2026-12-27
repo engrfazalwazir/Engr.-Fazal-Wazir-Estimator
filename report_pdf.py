@@ -28,7 +28,7 @@ def _table(data, widths=None, bold_last=False):
     return t
 
 
-def build_pdf(res):
+def build_pdf(res, note=None):
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=14 * mm,
                             bottomMargin=14 * mm, title="Engr. Fazal Wazir - Quantity & Cost Estimate",
@@ -45,6 +45,9 @@ def build_pdf(res):
     bar = Table([[""]], colWidths=[178 * mm], rowHeights=[2])
     bar.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), ORANGE)]))
     el += [Spacer(1, 4), bar]
+    if note:
+        el.append(Spacer(1, 6))
+        el.append(Paragraph(note, sub))
 
     el.append(Paragraph("Summary (including wastage)", h))
     el.append(_table([
